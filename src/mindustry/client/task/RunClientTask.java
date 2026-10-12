@@ -42,7 +42,7 @@ public abstract class RunClientTask extends DefaultTask{
 
             var uri = "steam://run/1127400";
             getExecOperations().exec(e -> {
-                if(OS.isWindows) e.commandLine("cmd", "/c", "start", "Mindustry", uri);
+                if(OS.isWindows) e.commandLine("cmd", "/c", "start", "\"\"", uri);
                 else if(OS.isMac) e.commandLine("open", uri);
                 else if(OS.isLinux) e.commandLine("xdg-open", uri);
                 else throw new GradleException(String.format("Unsupported host OS %s", OS.osName));
