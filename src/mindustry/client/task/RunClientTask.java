@@ -30,10 +30,19 @@ public abstract class RunClientTask extends DefaultTask{
     public void run(){
         var logger = getLogger();
         var client = getClient().get();
-        var jvmAgs = List.of(
-            "-Dhttps.protocols=TLSv1.2,TLSv1.1,TLSv1",
-            "--enable-native-access=ALL-UNNAMED"
-        );
+
+        var ver = JavaVersion.current();
+
+        List<String> jvmArgs = new ArrayList<>();
+        jvmArgs.add("-Dhttps.protocols=TLSv1.2,TLSv1.1,TLSv1");
+        jvmArgs.add("-XX:+ShowCodeDetailsInExceptionMessages");
+        jvmArgs.add("--enable-native-access=ALL-UNNAMED");
+
+        if(ver.isCompatibleWith(JavaVersion.VERSION_25)) jvmArgs.add("-XX:+UseCompactObjectHeaders");
+        else if(ver == JavaVersion.VERSION_24){
+            jvmArgs.add("-XX:+UnlockExperimentalVMOptions");
+            jvmArgs.add("-XX:+UseCompactObjectHeaders");
+        }
 
         if(client.isSteam()){
             logger.lifecycle("Running Mindustry via Steam, so stdin/stdout is not captured.");
@@ -51,7 +60,7 @@ public abstract class RunClientTask extends DefaultTask{
             if(isClientJar(client.path().toPath())){
                 getExecOperations().javaexec(e -> {
                     e.getMainClass().set("mindustry.desktop.DesktopLauncher");
-                    e.jvmArgs(jvmAgs);
+                    e.jvmArgs(jvmArgs);
                     e.classpath(client.path());
                 });
             }else{
@@ -64,7 +73,7 @@ public abstract class RunClientTask extends DefaultTask{
         }else{
             getExecOperations().javaexec(e -> {
                 e.getMainClass().set("mindustry.desktop.DesktopLauncher");
-                e.jvmArgs(jvmAgs);
+                e.jvmArgs(jvmArgs);
                 e.classpath(getClientClasspaths());
             });
         }
